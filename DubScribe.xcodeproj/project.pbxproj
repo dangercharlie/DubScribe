@@ -32,6 +32,12 @@
 		AA000021 /* SystemMediaController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100021 /* SystemMediaController.swift */; };
 		AA000022 /* ClipStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100022 /* ClipStore.swift */; };
 		AA000023 /* RecordingHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100023 /* RecordingHUD.swift */; };
+		AA000024 /* AudioStreamWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100024 /* AudioStreamWriter.swift */; };
+		AA000101 /* AudioStreamWriterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100101 /* AudioStreamWriterTests.swift */; };
+		AA000102 /* AppSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100102 /* AppSettingsTests.swift */; };
+		AA000103 /* AudioStreamWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100024 /* AudioStreamWriter.swift */; };
+		AA000104 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100013 /* AppSettings.swift */; };
+		AA000105 /* Hotkey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100009 /* Hotkey.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -61,11 +67,22 @@
 		AA100021 /* SystemMediaController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMediaController.swift; sourceTree = "<group>"; };
 		AA100022 /* ClipStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipStore.swift; sourceTree = "<group>"; };
 		AA100023 /* RecordingHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingHUD.swift; sourceTree = "<group>"; };
+		AA100024 /* AudioStreamWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioStreamWriter.swift; sourceTree = "<group>"; };
+		AA100101 /* AudioStreamWriterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioStreamWriterTests.swift; sourceTree = "<group>"; };
+		AA100102 /* AppSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsTests.swift; sourceTree = "<group>"; };
 		AAPROD001 /* DubScribe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DubScribe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AAPROD002 /* DubScribeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DubScribeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		AABP0001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AABP0101 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -79,6 +96,7 @@
 			isa = PBXGroup;
 			children = (
 				AAGRP0001 /* DubScribe */,
+				AAGRP0100 /* DubScribeTests */,
 				AAGRP0099 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -126,6 +144,7 @@
 			isa = PBXGroup;
 			children = (
 				AA100006 /* AudioRecorder.swift */,
+				AA100024 /* AudioStreamWriter.swift */,
 				AA100007 /* WAVExporter.swift */,
 				AA100017 /* AudioPlayer.swift */,
 				AA100019 /* MicTestManager.swift */,
@@ -192,8 +211,18 @@
 			isa = PBXGroup;
 			children = (
 				AAPROD001 /* DubScribe.app */,
+				AAPROD002 /* DubScribeTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		AAGRP0100 /* DubScribeTests */ = {
+			isa = PBXGroup;
+			children = (
+				AA100101 /* AudioStreamWriterTests.swift */,
+				AA100102 /* AppSettingsTests.swift */,
+			);
+			path = DubScribeTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -216,6 +245,23 @@
 			productReference = AAPROD001 /* DubScribe.app */;
 			productType = "com.apple.product-type.application";
 		};
+		AATGT0002 /* DubScribeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AACFL0003 /* Build configuration list for PBXNativeTarget "DubScribeTests" */;
+			buildPhases = (
+				AABP0102 /* Sources */,
+				AABP0101 /* Frameworks */,
+				AABP0103 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DubScribeTests;
+			productName = DubScribeTests;
+			productReference = AAPROD002 /* DubScribeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -227,6 +273,9 @@
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
 					AATGT0001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					AATGT0002 = {
 						CreatedOnToolsVersion = 15.0;
 					};
 				};
@@ -245,6 +294,7 @@
 			projectRoot = "";
 			targets = (
 				AATGT0001 /* DubScribe */,
+				AATGT0002 /* DubScribeTests */,
 			);
 		};
 /* End PBXProject section */
@@ -256,6 +306,13 @@
 			files = (
 				AA000020 /* Assets.xcassets in Resources */,
 				AA000050 /* CHANGELOG.md in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AABP0103 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -289,6 +346,19 @@
 				AA000021 /* SystemMediaController.swift in Sources */,
 				AA000022 /* ClipStore.swift in Sources */,
 				AA000023 /* RecordingHUD.swift in Sources */,
+				AA000024 /* AudioStreamWriter.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AABP0102 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA000101 /* AudioStreamWriterTests.swift in Sources */,
+				AA000102 /* AppSettingsTests.swift in Sources */,
+				AA000103 /* AudioStreamWriter.swift in Sources */,
+				AA000104 /* AppSettings.swift in Sources */,
+				AA000105 /* Hotkey.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -470,6 +540,44 @@
 			};
 			name = Release;
 		};
+		AACFG0005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dubscribe.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AACFG0006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dubscribe.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -487,6 +595,15 @@
 			buildConfigurations = (
 				AACFG0003 /* Debug */,
 				AACFG0004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AACFL0003 /* Build configuration list for PBXNativeTarget "DubScribeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AACFG0005 /* Debug */,
+				AACFG0006 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

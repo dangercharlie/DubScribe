@@ -275,9 +275,28 @@ struct SettingsView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Advanced settings")
             .accessibilityValue(advancedExpanded ? "Expanded" : "Collapsed")
-            .accessibilityHint("Shows the start cue, muting and the level indicator")
+            .accessibilityHint("Shows compact audio, the start cue, muting and the level indicator")
 
             if advancedExpanded {
+                divider
+                row {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Compact audio (16 kHz)").settingsLabel()
+                        Text("Mono WAV at ~1/3 the size — ideal for speech and AI uploads.")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } trailing: {
+                    Toggle("", isOn: $coordinator.settings.compactAudioMode)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                        .accessibilityLabel("Compact audio (16 kHz)")
+                        .help("Records 16 kHz 16-bit mono WAV (~1.9 MB/min) instead of your microphone's native sample rate.")
+                        .onChange(of: coordinator.settings.compactAudioMode) { _ in coordinator.applySettings() }
+                }
+
                 divider
                 row {
                     Text("Sound when recording starts").settingsLabel()

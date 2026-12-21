@@ -165,6 +165,7 @@ final class AppCoordinator: ObservableObject {
         case .authorized:
             recordingState = .recording(startedAt: Date())
             audioRecorder.selectedInputDeviceID = settings.selectedInputDeviceID
+            audioRecorder.compactAudioMode = settings.compactAudioMode
             let shouldMuteSystemAudio = settings.muteSystemAudioDuringRecording
 
             pendingStartTask?.cancel()

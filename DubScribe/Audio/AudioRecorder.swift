@@ -66,8 +66,11 @@ final class AudioRecorder: NSObject, ObservableObject {
     /// UID of the audio device to record from (nil = system default)
     var selectedInputDeviceID: String?
 
+    /// When true, downsample recordings above 16 kHz to 16 kHz / 16-bit / mono WAV.
+    var compactAudioMode = false
+
     private var engine: AVAudioEngine?
-    private var audioFile: AVAudioFile?
+    private var streamWriter: AudioStreamWriter?
     private var currentURL: URL?
     private var peakLevel: Float = 0
 
@@ -95,35 +98,30 @@ final class AudioRecorder: NSObject, ObservableObject {
             }
 
             let inputNode = eng.inputNode
-            // Use the hardware's native format to avoid sample-rate conversion issues
+            // Use the hardware's native format for the tap to avoid AVAudioEngine
+            // format exceptions; any downsampling happens inside AudioStreamWriter.
             let hwFormat = inputNode.inputFormat(forBus: 0)
             print("[DubScribe.Audio] Hardware input format: \(hwFormat)")
 
-            // WAV output: 16-bit mono at the hardware's native rate, to avoid
-            // resampling artefacts. (Sample rate is NOT fixed at 44.1 kHz.)
-            let fileSettings: [String: Any] = [
-                AVFormatIDKey: kAudioFormatLinearPCM,
-                AVSampleRateKey: hwFormat.sampleRate,   // match hardware rate
-                AVNumberOfChannelsKey: 1,
-                AVLinearPCMBitDepthKey: 16,
-                AVLinearPCMIsFloatKey: false,
-                AVLinearPCMIsBigEndianKey: false,
-                AVLinearPCMIsNonInterleaved: false
-            ]
-            let af = try AVAudioFile(forWriting: url, settings: fileSettings)
-            audioFile = af
+            let writer = try AudioStreamWriter(
+                url: url,
+                inputFormat: hwFormat,
+                compactAudioMode: compactAudioMode
+            )
+            streamWriter = writer
 
-            print("[DubScribe.Audio] Recording started → \(url.lastPathComponent)")
+            let rateNote = writer.isResampling
+                ? "\(Int(writer.outputSampleRate)) Hz mono, resampled from \(Int(hwFormat.sampleRate)) Hz"
+                : "\(Int(writer.outputSampleRate)) Hz mono"
+            print("[DubScribe.Audio] Recording started → \(url.lastPathComponent) (\(rateNote))")
 
             inputNode.installTap(onBus: 0, bufferSize: 1024, format: hwFormat) { [weak self] buffer, when in
-                guard let self, let af = self.audioFile else { return }
                 do {
-                    // Convert to mono if stereo
-                    let monoBuffer = Self.toMono(buffer: buffer)
-                    try af.write(from: monoBuffer)
+                    try writer.write(buffer: buffer)
                 } catch {
                     print("[DubScribe.Audio] Write error: \(error)")
                 }
+                guard let self else { return }
                 // Level and matrix bins, taken from the buffer being written — no
                 // second engine and no extra capture. The bin count is derived
                 // from the buffer's duration so the matrix's time base stays
@@ -168,7 +166,12 @@ final class AudioRecorder: NSObject, ObservableObject {
         engine?.inputNode.removeTap(onBus: 0)
         engine?.stop()
         engine = nil
-        audioFile = nil
+        do {
+            try streamWriter?.finish()
+        } catch {
+            print("[DubScribe.Audio] Finish error: \(error)")
+        }
+        streamWriter = nil
         isRecording = false
         recordingStartedAt = nil
         inputLevel = 0
@@ -222,9 +225,11 @@ final class AudioRecorder: NSObject, ObservableObject {
         lastError = message
         isRecording = false
         recordingStartedAt = nil
+        engine?.inputNode.removeTap(onBus: 0)
         engine?.stop()
         engine = nil
-        audioFile = nil
+        try? streamWriter?.finish()
+        streamWriter = nil
 
         // A failed start can leave a zero-length or partial WAV behind. It will
         // never reach the clipboard, so remove it rather than let the clips
@@ -297,30 +302,6 @@ final class AudioRecorder: NSObject, ObservableObject {
     }
 
     // MARK: - Signal Processing
-
-    /// Convert stereo/multichannel buffer to mono (average channels)
-    private static func toMono(buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer {
-        guard buffer.format.channelCount > 1,
-              let monoFormat = AVAudioFormat(
-                commonFormat: buffer.format.commonFormat,
-                sampleRate: buffer.format.sampleRate,
-                channels: 1,
-                interleaved: buffer.format.isInterleaved),
-              let mono = AVAudioPCMBuffer(pcmFormat: monoFormat, frameCapacity: buffer.frameLength)
-        else { return buffer }
-
-        mono.frameLength = buffer.frameLength
-        if let src = buffer.floatChannelData, let dst = mono.floatChannelData {
-            let channelCount = Int(buffer.format.channelCount)
-            let frameCount = Int(buffer.frameLength)
-            for frame in 0..<frameCount {
-                var sum: Float = 0
-                for ch in 0..<channelCount { sum += src[ch][frame] }
-                dst[0][frame] = sum / Float(channelCount)
-            }
-        }
-        return mono
-    }
 
     static func rmsLevel(buffer: AVAudioPCMBuffer) -> Float {
         guard let data = buffer.floatChannelData, buffer.frameLength > 0 else { return 0 }

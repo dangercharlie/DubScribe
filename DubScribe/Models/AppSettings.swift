@@ -24,6 +24,11 @@ struct AppSettings: Codable {
     /// the same reason, with none of the ways to go wrong.
     var muteSystemAudioDuringRecording: Bool
 
+    /// Record as 16 kHz / 16-bit / mono WAV instead of the microphone's native
+    /// sample rate. Cuts file size to roughly a third of 48 kHz recordings,
+    /// which helps stay under common upload limits for speech and AI tools.
+    var compactAudioMode: Bool
+
     /// Threshold for the microphone-test meter only.
     /// (Supersedes the old voice-activation threshold, removed in 0.7.0.)
     var micTestThreshold: Float
@@ -67,6 +72,7 @@ struct AppSettings: Codable {
         case showRecordingHUD
         case hudOpacity
         case muteSystemAudioDuringRecording
+        case compactAudioMode
         // Removed in 0.7.3. Kept only so blobs written by 0.7.x still decode:
         // decoding a key needs a CodingKey to ask for, and without these the
         // older blob would still parse, but listing them documents why they are
@@ -91,6 +97,7 @@ struct AppSettings: Codable {
         playSounds: true,
         playStartCue: false,
         muteSystemAudioDuringRecording: false,
+        compactAudioMode: false,
         micTestThreshold: 0.02,
         autoDeleteClips: true,
         maxClipsSizeMB: 250.0,
@@ -108,6 +115,7 @@ struct AppSettings: Codable {
         playSounds: Bool,
         playStartCue: Bool,
         muteSystemAudioDuringRecording: Bool,
+        compactAudioMode: Bool = false,
         micTestThreshold: Float,
         autoDeleteClips: Bool,
         maxClipsSizeMB: Double,
@@ -122,6 +130,7 @@ struct AppSettings: Codable {
         self.playSounds = playSounds
         self.playStartCue = playStartCue
         self.muteSystemAudioDuringRecording = muteSystemAudioDuringRecording
+        self.compactAudioMode = compactAudioMode
         self.micTestThreshold = micTestThreshold
         self.autoDeleteClips = autoDeleteClips
         self.maxClipsSizeMB = maxClipsSizeMB
@@ -157,6 +166,7 @@ struct AppSettings: Codable {
         showRecordingHUD = try c.decodeIfPresent(Bool.self, forKey: .showRecordingHUD) ?? fallback.showRecordingHUD
         hudOpacity = try c.decodeIfPresent(Double.self, forKey: .hudOpacity) ?? fallback.hudOpacity
         muteSystemAudioDuringRecording = try c.decodeIfPresent(Bool.self, forKey: .muteSystemAudioDuringRecording) ?? fallback.muteSystemAudioDuringRecording
+        compactAudioMode = try c.decodeIfPresent(Bool.self, forKey: .compactAudioMode) ?? fallback.compactAudioMode
 
         // A user who tuned the old voice-activation slider keeps their tuning
         // rather than snapping back to the default.
@@ -192,6 +202,7 @@ struct AppSettings: Codable {
         try c.encode(showRecordingHUD, forKey: .showRecordingHUD)
         try c.encode(hudOpacity, forKey: .hudOpacity)
         try c.encode(muteSystemAudioDuringRecording, forKey: .muteSystemAudioDuringRecording)
+        try c.encode(compactAudioMode, forKey: .compactAudioMode)
         try c.encode(micTestThreshold, forKey: .micTestThreshold)
         try c.encode(autoDeleteClips, forKey: .autoDeleteClips)
         try c.encode(maxClipsSizeMB, forKey: .maxClipsSizeMB)
