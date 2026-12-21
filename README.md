@@ -70,6 +70,8 @@ change while working, the clips folder, and Settings itself.
 
 - **Two ways to record.** Hold a key, or press once to start and again to stop.
 - **Straight to the clipboard.** Every clip is a WAV, copied the moment you stop.
+- **Optional compact audio.** Record 16 kHz mono WAV (~1/3 the size of 48 kHz)
+  for speech and AI uploads, or keep your microphone's native sample rate.
 - **A level indicator while recording** — what you are capturing, the live input
   as a dot-matrix waveform, and how long you have been going.
 - **Re-copy the last clip** without recording it again.
